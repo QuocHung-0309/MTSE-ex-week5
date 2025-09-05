@@ -11,17 +11,46 @@ function App() {
   useEffect(() => {
     const fetchAccount = async () => {
       setAppLoading(true);
-      const res = await axios.get("/v1/api/user");
-      if (res && res.message) {
+      const token = localStorage.getItem("access_token");
+
+      if (!token) {
+        // Chưa có token => chưa đăng nhập
         setAuth({
-          isAuthenticated: true,
-          user: {
-            email: res.email,
-            name: res.name,
-          },
+          isAuthenticated: false,
+          user: {},
         });
+        setAppLoading(false);
+        return; // dừng luôn, không gọi API
       }
-      setAppLoading(false);
+
+      try {
+        const res = await axios.get("/v1/api/user");
+        if (res && res.email) {
+          setAuth({
+            isAuthenticated: true,
+            user: {
+              email: res.email,
+              name: res.name,
+            },
+          });
+        } else {
+          // Trường hợp response không có email nghĩa là token không hợp lệ
+          setAuth({
+            isAuthenticated: false,
+            user: {},
+          });
+          localStorage.removeItem("access_token");
+        }
+      } catch (error) {
+        // Xử lý lỗi, ví dụ 401 Unauthorized
+        setAuth({
+          isAuthenticated: false,
+          user: {},
+        });
+        localStorage.removeItem("access_token");
+      } finally {
+        setAppLoading(false);
+      }
     };
 
     fetchAccount();
@@ -29,20 +58,22 @@ function App() {
 
   return (
     <div>
-      {appLoading === true ? (
-        <div style={{
-          position: "fixed",
-          top: "50%",
-          left: "50%",
-          transform: "translate(-50%, -50%)"
-        }}>
+      {appLoading ? (
+        <div
+          style={{
+            position: "fixed",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+          }}
+        >
           <Spin />
         </div>
       ) : (
-        <div>
+        <>
           <Header />
           <Outlet />
-        </div>
+        </>
       )}
     </div>
   );

@@ -1,4 +1,4 @@
-import { CrownOutlined } from 'antd-design/icons';
+import { CrownOutlined } from '@ant-design/icons';
 import { Result } from 'antd';
 
 const HomePage = () => {

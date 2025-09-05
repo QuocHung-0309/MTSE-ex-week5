@@ -1,6 +1,6 @@
 import { notification, Table } from "antd";
 import { useEffect, useState } from "react";
-import { getuserApi } from "../../util/api";
+import { getUserApi } from "../util/api";
 
 const UserPage = () => {
   const [dataSource, setDataSource] = useState([]);
@@ -8,8 +8,10 @@ const UserPage = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await getuserApi();
-        if (res?.message) {
+        const res = await getUserApi();
+        console.log("User API response:", res); // DEBUG
+
+        if (res && Array.isArray(res)) {
           setDataSource(res);
         } else {
           notification.error({
@@ -31,7 +33,7 @@ const UserPage = () => {
   const columns = [
     {
       title: "ID",
-      dataIndex: "id",
+      dataIndex: "_id", // sửa lại
     },
     {
       title: "Email",
@@ -53,7 +55,7 @@ const UserPage = () => {
         bordered
         dataSource={dataSource}
         columns={columns}
-        rowKey={"id"}
+        rowKey={"_id"} // sửa lại
       />
     </div>
   );

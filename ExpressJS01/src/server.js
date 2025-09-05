@@ -20,7 +20,6 @@ configViewEngine(app); //config template engine
 const webAPI = express.Router();
 webAPI.get("/", getHomepage);
 app.use("/api", webAPI);
-
 //khai báo route cho API
 app.use('/v1/api/', apiRoutes);
 
